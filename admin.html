@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h1 style="text-align:center;">Admin Panel - Bookings</h1>
+
+<div id="bookingList"></div>
+
+<script type="module" src="admin.js"></script>
+
+</body>
+</html>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+
+import { getFirestore, collection, getDocs, deleteDoc, doc } 
+from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+// 🔑 Firebase config (same as your main site)
+const firebaseConfig = {
+  apiKey: "YOUR_KEY",
+  authDomain: "YOUR_DOMAIN",
+  projectId: "YOUR_PROJECT_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// 📋 Load bookings
+async function loadBookings() {
+  const querySnapshot = await getDocs(collection(db, "bookings"));
+
+  const list = document.getElementById("bookingList");
+  list.innerHTML = "";
+
+  querySnapshot.forEach((docSnap) => {
+    let data = docSnap.data();
+
+    let div = document.createElement("div");
+    div.classList.add("card");
+
+    div.innerHTML = `
+      <h3>${data.name}</h3>
+      <p>${data.class}</p>
+      <p>${data.date}</p>
+      <button onclick="deleteBooking('${docSnap.id}')">Delete</button>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+// ❌ Delete booking
+window.deleteBooking = async function(id) {
+  await deleteDoc(doc(db, "bookings", id));
+  loadBookings();
+}
+
+// 🚀 Start
+loadBookings();
+#bookingList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+
+.card button {
+  background: red;
+  color: white;
+  padding: 8px;
+}
